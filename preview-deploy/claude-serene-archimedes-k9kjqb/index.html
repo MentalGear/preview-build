@@ -1051,16 +1051,16 @@
         :root[data-theme="dark"] { --bg-color: #20242c; }
         :root[data-theme="light"] { --bg-color: #f5f0ea; --text-color: #1e2430; }
     </style>
-    <script src="vendor/three.min.js?v=fa6a70c92082"></script>
-    <script src="vendor/OrbitControls.js?v=fa6a70c92082"></script>
-    <script src="assets/geodata-walferdange.js?v=fa6a70c92082"></script>
-    <script src="assets/geodata-inset-raschpetzer.js?v=fa6a70c92082"></script>
-    <script src="assets/geodata-context-walferdange.js?v=fa6a70c92082"></script>
-    <script src="assets/buildings-context.js?v=fa6a70c92082"></script>
-    <script src="assets/buildings3d-context.js?v=fa6a70c92082"></script>
-    <script src="assets/data.bundle.js?v=fa6a70c92082"></script>
-    <script src="assets/vectors-walferdange.js?v=fa6a70c92082"></script>
-    <script src="assets/paths-walferdange.js?v=fa6a70c92082"></script>
+    <script src="vendor/three.min.js?v=77ba959ad37f"></script>
+    <script src="vendor/OrbitControls.js?v=77ba959ad37f"></script>
+    <script src="assets/geodata-walferdange.js?v=77ba959ad37f"></script>
+    <script src="assets/geodata-inset-raschpetzer.js?v=77ba959ad37f"></script>
+    <script src="assets/geodata-context-walferdange.js?v=77ba959ad37f"></script>
+    <script src="assets/buildings-context.js?v=77ba959ad37f"></script>
+    <script src="assets/buildings3d-context.js?v=77ba959ad37f"></script>
+    <script src="assets/data.bundle.js?v=77ba959ad37f"></script>
+    <script src="assets/vectors-walferdange.js?v=77ba959ad37f"></script>
+    <script src="assets/paths-walferdange.js?v=77ba959ad37f"></script>
 </head>
 <body class="mode-views">
 
@@ -8933,8 +8933,7 @@
                 const mode = params.attractReveal === 'mixed' ? (shot.wide ? 'slice' : 'cut') : params.attractReveal;
                 updateTourCut(r, mode);
                 setAttractPass('surface');
-                // …and from far away (site LOD) the whole qanat shows in x-ray under the one marker.
-                if (subsurfaceGroup) subsurfaceGroup.visible = r > 0.02 || siteFar > 0.5;
+                if (subsurfaceGroup) subsurfaceGroup.visible = r > 0.02;   // from afar only the site label marks the place (no outline)
                 renderer.render(scene, camera);
                 return;
             }
