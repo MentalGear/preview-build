@@ -616,6 +616,8 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 /* An archived collection, read on its page (state.ts readOnly): no search
    in the bar, and the banner over its words says so, with Restore. */
 :root[data-readonly] body:has(#collection-view:not([style*="none"])) #bar-search { display: none !important; }
+/* Edit list (bars.ts): the bar is the mode's, its selection and actions; no search */
+:root[data-editing-list] #bar-search { display: none !important; }
 .archived-banner {
   display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding: 12px 12px 12px 16px;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); color: var(--label);
@@ -637,7 +639,7 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow .22s ease, opacity .16s ease; }
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) #bar-search {
   flex: 0 0 var(--bar-field-h); min-width: var(--bar-field-h); height: var(--bar-field-h); padding: 0 14px; gap: 0; justify-content: flex-start; overflow: hidden; cursor: pointer;
-  transition: flex-grow .22s ease, gap .22s ease;
+  transition: flex-grow .22s ease, gap .22s ease, scale .12s ease-out, box-shadow .2s ease;
 }
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) #bar-search:not(:focus-within) > :is(input, .bar-search-key) { flex: 0 0 0; min-width: 0; width: 0; padding: 0; border: 0; opacity: 0; }
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) #bar-search > input { transition: opacity .16s ease; }
@@ -648,12 +650,12 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 :root[data-vp="narrow"] body:has(#collection-view:not([style*="none"])) #bar-search {
   display: flex; align-items: center; gap: 8px; position: absolute; z-index: 3; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); width: auto; bottom: 6px; height: var(--bar-field-h); box-sizing: border-box;
   padding: 0 10px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); color: var(--label);
-  opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity .16s ease, translate .16s ease, visibility 0s linear .16s;
+  opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity .16s ease, translate .16s ease, visibility 0s linear .16s, scale .12s ease-out;
 }
 :root[data-vp="narrow"][data-search-open] body:has(#collection-view:not([style*="none"])) #bar-search,
-:root[data-vp="narrow"][data-searching] body:has(#collection-view:not([style*="none"])) #bar-search { opacity: 1; visibility: visible; translate: none; transition: opacity .16s ease, translate .16s ease, visibility 0s; }
+:root[data-vp="narrow"][data-searching] body:has(#collection-view:not([style*="none"])) #bar-search { opacity: 1; visibility: visible; translate: none; transition: opacity .16s ease, translate .16s ease, visibility 0s, scale .12s ease-out; }
 :root[data-vp="narrow"] #bar-search .bar-search-key { display: none; }
-@media (prefers-reduced-motion: reduce) { :root[data-vp="narrow"] #bar-search { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { :root[data-vp="narrow"] #bar-search { transition: none !important; scale: none !important; } }
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main:has(#bar-search:focus-within) > .bar-head,
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"])[data-searching] body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex-grow: 0; opacity: 0; }
 :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) #bar-search:focus-within,
@@ -683,6 +685,10 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 .tone-hint b { font-weight: 700; color: var(--action); font-size: var(--text-body-lg); }
 @media (prefers-reduced-motion: reduce) { .tone-strip, .tone-hint { transition: none; } }
 .bar-search:focus-within { box-shadow: 0 0 0 2px var(--focus); }
+/* its pop on taking the focus (search-page.ts): up, then back as the class goes */
+#bar-search { transition: scale .12s ease-out, box-shadow .2s ease; transform-origin: center; }
+#bar-search.is-popping { scale: 1.02; }
+@media (prefers-reduced-motion: reduce) { #bar-search.is-popping { scale: none; } }
 .bar-search input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: var(--text-body-lg); color: var(--ink); outline: none; }
 .bar-search input::placeholder { color: var(--label); opacity: 1; }
 .bar-search-key { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 4px; display: grid; place-items: center; font: 600 var(--text-caption) var(--font-body); color: var(--label); }
@@ -779,25 +785,23 @@ input:focus-visible + .ui-check-box { outline: 2px solid var(--focus); outline-o
 .el-grip { width: 24px; height: 36px; padding: 0; border: 0; background: transparent; color: var(--border); cursor: grab; display: grid; place-items: center; touch-action: none; border-radius: 4px; }
 .el-grip:hover { color: var(--ink); }
 .el-grip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.el-bar {
-  position: fixed; z-index: 40; bottom: calc(24px + env(safe-area-inset-bottom)); left: calc(248px + (100vw - 248px) / 2); transform: translateX(-50%);
-  display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 18px; border-radius: 12px; white-space: nowrap;
-  background: var(--primary); color: var(--card-bg); box-shadow: var(--el-over);
-}
-@starting-style { .el-bar { opacity: 0; transform: translate(-50%, 12px); } }
-.el-bar { transition: opacity .18s ease, transform .18s ease; }
-.el-n { font-weight: 600; margin-right: 8px; }
-.el-act { height: 40px; padding: 0 14px; border: 0; border-radius: var(--radius); background: color-mix(in srgb, var(--card-bg) 12%, var(--primary)); color: var(--card-bg); font: 600 var(--text-small) var(--font-body); cursor: pointer; }
-.el-act:hover { background: color-mix(in srgb, var(--card-bg) 20%, var(--primary)); }
-.el-danger { color: color-mix(in srgb, var(--danger-ink) 30%, var(--card-bg)); }
-.el-sep { width: 1px; height: 24px; background: color-mix(in srgb, var(--card-bg) 25%, var(--primary)); margin: 0 4px; }
-.el-clear { width: 40px; height: 40px; border: 0; border-radius: var(--radius); background: transparent; color: var(--card-bg); display: grid; place-items: center; cursor: pointer; }
-.el-bar :focus-visible { outline: 2px solid var(--card-bg); outline-offset: 2px; }
-/* Below three panes there is no sidebar: the bar centres on the screen, above
-   the bottom bar (a phone's is its thumb bar), and scrolls if it must. */
-:root:not([data-panes]) .el-bar { left: 50%; bottom: calc(54px + 12px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); box-sizing: border-box; overflow-x: auto; }
-:root[data-vp="narrow"] .el-bar { bottom: calc(68px + 12px + env(safe-area-inset-bottom)); }
-:root:not([data-vp="wide"]) .el-list { padding-bottom: 96px; }
+:root:not([data-vp="wide"]) .el-list { padding-bottom: 24px; }
+/* A bar too narrow for its buttons (bar-fit.ts): the lowest priority give
+   way first, their labels (the icon stays), then into the ⋯ at the end */
+.bar [data-fit="out"] { display: none !important; }
+.is-fitting, .is-fitting * { transition: none !important; }
+.bar [data-fit="icon"] :is(.bar-label, .btn-swap) { display: none; }
+.bar [data-fit="icon"] { width: var(--control-h); padding: 0 !important; justify-content: center; }
+:root[data-vp="narrow"] .thumb-bar [data-fit="icon"] { flex: 0 0 52px !important; width: 52px; }
+.bar-fit-more[hidden] { display: none; }
+:root[data-vp="narrow"] .bar-main > .bar-fit-more { flex: 0 0 52px; height: 52px; min-height: 52px; padding: 0; justify-content: center; border-radius: 12px; }
+.bar-fit-more { flex: none; }
+#bar-fit-menu .bar-btn { width: 100%; justify-content: flex-start; }
+/* Edit list's actions are the main bar's (edit-list.ts editBarHtml): Remove reads as the destructive one */
+.bar .el-danger:not(:disabled) { color: var(--danger-ink); }
+/* a bar's action waiting for something to act on (Edit list's, until a word is ticked) */
+.bar .bar-btn:disabled { opacity: .45; cursor: default; }
+.bar .bar-btn:disabled:active { transform: none; }
 /* A phone's rows: the word on the left; pinyin over its level, then the
    meaning, on the right; memory as its bar alone. No column headers (only
    Edit list's select-all box stays). */
@@ -903,8 +907,8 @@ input:focus-visible + .ui-check-box { outline: 2px solid var(--focus); outline-o
 #btn-exit-search { min-height: 44px; }
 /* A tablet's bar (beside the sidebar, 768–1099) is narrow: Add and Exit
    search are their icons (named for screen readers), so the name keeps its room */
-:root[data-tuck] :is(#btn-add-cards, #btn-exit-search) .bar-label, :root[data-tuck] #bar-main-actions .ch-edit .btn-swap { display: none; }
-:root[data-tuck] :is(#btn-add-cards, #btn-exit-search, #bar-main-actions .ch-edit) { width: var(--control-h); padding: 0; justify-content: center; }
+:root[data-tuck] :is(#btn-add-cards, #btn-exit-search, #btn-new-search) .bar-label, :root[data-tuck] #bar-main-actions .ch-edit .btn-swap { display: none; }
+:root[data-tuck] :is(#btn-add-cards, #btn-exit-search, #btn-new-search, #bar-main-actions .ch-edit) { width: var(--control-h); padding: 0; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .search-swap > span { transition: none !important; } }
 .act-swap { display: grid; }
 .act-face { grid-area: 1 / 1; display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
@@ -3820,7 +3824,7 @@ back already landscape */
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 </style>
-<script type="module" crossorigin src="./index-5zd1vfrd.js"></script></head>
+<script type="module" crossorigin src="./index-snwr7gzj.js"></script></head>
 <body>
 <!-- Splash: the icon and name while the app opens; app.ts hideSplash fades it out after the first screen is drawn. -->
 <div class="splash" id="splash" aria-hidden="true">
@@ -3915,6 +3919,8 @@ back already landscape */
   <div class="more-menu" id="coll-menu" popover role="menu" aria-label="This collection"></div>
   <div class="more-menu" id="view-menu" popover aria-label="View"></div>
   <div class="more-menu" id="el-dest" popover role="menu" aria-label="To which collection"></div>
+  <!-- The main bar's buttons that don't fit its width (bar-fit.ts) -->
+  <div class="more-menu" id="bar-fit-menu" popover role="menu" aria-label="More actions"></div>
 
   <style>
 
