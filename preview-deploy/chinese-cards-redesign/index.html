@@ -369,7 +369,7 @@ html, body { height: 100%; background: var(--bg); font-family: var(--font-body);
    marks under the search field. Andika has no bold: no faux bold either,
    so a bold pinyin stays Regular under it (Source Sans has its weights). */
 [lang="zh-Latn-pinyin"], .tone-strip button, .tone-hint b { font-family: var(--font-pinyin); font-synthesis-weight: none; }
-.big-char, .big-char-ui, #delete-card-hanzi { font-family: var(--font-chinese), var(--font-head); }
+.big-char, .big-char-ui { font-family: var(--font-chinese), var(--font-head); }
 /* ── APP SHELL ─────────────────────────────────── */
 /* The app is a frame fixed to the screen, not 100vh tall: iOS standalone
    sometimes measures 100vh wrong at launch, and could leave the page
@@ -599,20 +599,23 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 
 
 /* ── SEARCH IN THE BAR (search-page.ts) ─────────────────
-   Wider than a phone, a collection's bar has the field: the title at the
-   start, the field before the actions. Results: two groups, the card
+   The one search (search-page.ts): a collection's top bar has the field,
+   the title at its start, the field before the actions; Add and "/" focus
+   it. COMPACT BAR SEARCH: where the bar is too narrow for both (a tablet, a
+   window without the sidebar) it is a search button that opens across the
+   bar; on a phone it waits, unseen, in the top bar until Add asks for it. Results: two groups, the card
    floating over them; an addition says so at the bottom, with Undo. */
 #bar-search { display: none; }
-:root[data-panes] body:has(#collection-view:not([style*="none"])) .bar-main { display: flex; align-items: center; gap: 16px; }
-:root[data-panes] body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex: 1 1 auto; min-width: 0; }
-:root[data-panes] body:has(#collection-view:not([style*="none"])) .bar-main > .bar-actions { flex: none; margin-left: 8px; }
-:root[data-panes] body:has(#collection-view:not([style*="none"])) #bar-search {
+:root:not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main { display: flex; align-items: center; gap: 16px; }
+:root:not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex: 1 1 auto; min-width: 0; }
+:root:not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main > .bar-actions { flex: none; margin-left: 8px; }
+:root:not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) #bar-search {
   display: flex; align-items: center; gap: 8px; flex: 0 1 380px; min-width: 200px; height: var(--bar-field-h); box-sizing: border-box;
   padding: 0 10px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); color: var(--label);
 }
 /* An archived collection, read on its page (state.ts readOnly): no search
    in the bar, and the banner over its words says so, with Restore. */
-:root[data-panes][data-readonly] body:has(#collection-view:not([style*="none"])) #bar-search { display: none; }
+:root[data-readonly] body:has(#collection-view:not([style*="none"])) #bar-search { display: none !important; }
 .archived-banner {
   display: flex; align-items: center; gap: 14px; margin: 0 0 20px; padding: 12px 12px 12px 16px;
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); color: var(--label);
@@ -624,26 +627,39 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 .ab-restore { flex: none; min-height: 44px; }
 /* the bar beside the sidebar is narrower on a tablet: the search gives up
    room before the collection's name does */
-/* The tablet band (768–1099, :root[data-tuck]): the bar is too narrow for
+/* The tablet band (768–1099, :root[data-tuck]) and any bar without the sidebar (not a phone): the bar is too narrow for
    the collection's name and a field, so the field is its search icon, a
    44px button (the label: a tap focuses the input). Focused, or while a
    search is under way, it opens across the bar in the name's place: the
    name gives up exactly the room the field takes (flex-grow, transitioned),
    so the actions after them don't move. Escape, Done, or leaving it empty
    closes it again (search-page.ts empties and blurs it). */
-:root[data-tuck] body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow .22s ease, opacity .16s ease; }
-:root[data-tuck] body:has(#collection-view:not([style*="none"])) #bar-search {
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow .22s ease, opacity .16s ease; }
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) #bar-search {
   flex: 0 0 var(--bar-field-h); min-width: var(--bar-field-h); height: var(--bar-field-h); padding: 0 14px; gap: 0; justify-content: flex-start; overflow: hidden; cursor: pointer;
   transition: flex-grow .22s ease, gap .22s ease;
 }
-:root[data-tuck] #bar-search:not(:focus-within) > :is(input, .bar-search-key) { flex: 0 0 0; min-width: 0; width: 0; padding: 0; border: 0; opacity: 0; }
-:root[data-tuck] #bar-search > input { transition: opacity .16s ease; }
-:root[data-tuck] body:has(#collection-view:not([style*="none"])) .bar-main:has(#bar-search:focus-within) > .bar-head,
-:root[data-tuck] body:has(#collection-view:not([style*="none"])):has(.sr-mode) .bar-main > .bar-head { flex-grow: 0; opacity: 0; }
-:root[data-tuck] body:has(#collection-view:not([style*="none"])) #bar-search:focus-within,
-:root[data-tuck] body:has(#collection-view:not([style*="none"])):has(.sr-mode) #bar-search { flex-grow: 1; gap: 8px; cursor: text; }
-:root[data-tuck] body:has(.sr-mode) #bar-search:not(:focus-within) > input { flex: 1 1 auto; width: auto; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { :root[data-tuck] :is(.bar-head, #bar-search, #bar-search > input) { transition: none !important; } }
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) #bar-search:not(:focus-within) > :is(input, .bar-search-key) { flex: 0 0 0; min-width: 0; width: 0; padding: 0; border: 0; opacity: 0; }
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) #bar-search > input { transition: opacity .16s ease; }
+/* A phone: the top bar (the secondary one) holds the field, moved there by
+   bars.ts, over its title while open (Add or "/" open it; emptying it,
+   Escape or Done close it) and unseen otherwise, its room never taken. */
+:root[data-vp="narrow"] .bar-secondary { position: relative; }
+:root[data-vp="narrow"] body:has(#collection-view:not([style*="none"])) #bar-search {
+  display: flex; align-items: center; gap: 8px; position: absolute; z-index: 3; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); width: auto; bottom: 6px; height: var(--bar-field-h); box-sizing: border-box;
+  padding: 0 10px 0 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card-bg); color: var(--label);
+  opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity .16s ease, translate .16s ease, visibility 0s linear .16s;
+}
+:root[data-vp="narrow"][data-search-open] body:has(#collection-view:not([style*="none"])) #bar-search,
+:root[data-vp="narrow"][data-searching] body:has(#collection-view:not([style*="none"])) #bar-search { opacity: 1; visibility: visible; translate: none; transition: opacity .16s ease, translate .16s ease, visibility 0s; }
+:root[data-vp="narrow"] #bar-search .bar-search-key { display: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-vp="narrow"] #bar-search { transition: none !important; } }
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) .bar-main:has(#bar-search:focus-within) > .bar-head,
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"])[data-searching] body:has(#collection-view:not([style*="none"])) .bar-main > .bar-head { flex-grow: 0; opacity: 0; }
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) body:has(#collection-view:not([style*="none"])) #bar-search:focus-within,
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"])[data-searching] body:has(#collection-view:not([style*="none"])) #bar-search { flex-grow: 1; gap: 8px; cursor: text; }
+:root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"])[data-searching] #bar-search:not(:focus-within) > input { flex: 1 1 auto; width: auto; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { :root:is([data-tuck], :not([data-panes])):not([data-vp="narrow"]) :is(.bar-head, #bar-search, #bar-search > input) { transition: none !important; } }
 .bar-search { position: relative; }
 /* The tone marks, under the field while it has focus: the next vowel typed
    gets the mark chosen (two at once for ü with a tone). */
@@ -671,35 +687,28 @@ body:has(#study-mode-quiz[aria-pressed="true"]) .study-auto { display: none; }
 .bar-search input::placeholder { color: var(--label); opacity: 1; }
 .bar-search-key { width: 22px; height: 22px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 4px; display: grid; place-items: center; font: 600 var(--text-caption) var(--font-body); color: var(--label); }
 .bar-search:focus-within .bar-search-key { visibility: hidden; }
-:root[data-panes] #add-search { display: none; }
-.sr-groups { display: flex; flex-direction: column; padding-top: 8px; }
+.sr-groups { display: flex; flex-direction: column; }
+.sr-groups > .sr-group-head:first-child { margin-top: 0; } /* right under the bar */
 /* The tone strip, under the focused field, never covers the results' first
    line: its room is kept for the whole search, focused or not. (It was
    there only while the field had focus, so pressing a result's + Add, which
    takes the focus, moved every result up 60px between the press and the
    release: the click landed on nothing and the first Add did nothing.
    Nothing in the search's layout may depend on focus.) */
-:root[data-panes] .sr-groups { padding-top: 68px; }
 /* the HSK levels wrap clear of the floating card */
 :root[data-panes] body:has(#ld-pane:not([hidden])) .sr-group-head { flex-wrap: wrap; row-gap: 4px; }
 /* Search mode, said where the eye is: a strip across the top of the list
    with what the page is now and Done; the bar's field keeps an accent ring
    and its key hint turns to Esc while it lasts. */
-.sr-mode { position: sticky; top: 0; z-index: var(--z-list-head); display: flex; align-items: center; gap: 10px; margin: 0 0 4px; padding: 8px 8px 8px 16px; border-radius: var(--radius); background: var(--wash); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--action) 35%, transparent); }
-.sr-mode > svg { flex: none; color: var(--focus); }
 /* Rows under the sticky mode strip: a row brought into view (a word just
    added, search-page.ts addFromBar) stops below the strip, never under it;
    it is marked for a moment, fading back (a transition, both ways). */
-.sr-groups .ld-row { scroll-margin-top: 76px; scroll-margin-bottom: 96px; }
+.sr-groups .ld-row { scroll-margin-top: 12px; scroll-margin-bottom: 96px; }
 .sr-groups .ld-row.sr-row-added { background: var(--wash); transition: background-color .2s ease; }
 .sr-groups .ld-row { transition: background-color .6s ease; }
-.sr-mode > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sr-mode .sr-done { min-height: 40px; padding: 0 20px; }
-@starting-style { .sr-mode.is-entering { opacity: 0; translate: 0 -6px; } } /* only as a search starts (search-page.ts), not on each redraw */
-.sr-mode { transition: opacity .2s ease, translate .2s var(--vt-ease, ease); }
-body:has(.sr-mode) #bar-search { border-color: var(--action); box-shadow: 0 0 0 2px color-mix(in srgb, var(--action) 30%, transparent); }
-body:has(.sr-mode) #bar-search .bar-search-key { font-size: 0; }
-body:has(.sr-mode) #bar-search .bar-search-key::after { content: "Esc"; font-size: var(--text-micro); }
+[data-searching] #bar-search { border-color: var(--action); box-shadow: 0 0 0 2px color-mix(in srgb, var(--action) 30%, transparent); }
+[data-searching] #bar-search .bar-search-key { font-size: 0; }
+[data-searching] #bar-search .bar-search-key::after { content: "Esc"; font-size: var(--text-micro); }
 /* A group of results (In this list, Dictionary Level): a heading that
    reads as one, over a hairline, with its own controls on the same line. */
 .sr-group-head { display: flex; align-items: center; gap: 24px; margin: 24px 4px 4px; min-height: 36px; padding-bottom: 8px; border-bottom: 1px solid var(--line-soft); }
@@ -740,11 +749,6 @@ body:has(.sr-mode) #bar-search .bar-search-key::after { content: "Esc"; font-siz
 /* A card's Edit button (Cards view), at its bottom-right corner: quiet, the
    way in to its editor (render.ts). The floating card has Edit word in its
    footer instead. */
-.ui-card-combined:has(> .card-edit-btn) { position: relative; }
-.card-edit-btn { position: absolute; z-index: 3; right: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-bg); color: var(--ink); font: 600 var(--text-label) var(--font-body); cursor: pointer; opacity: .85; transition: opacity .15s ease, background-color .15s ease; }
-.card-edit-btn:hover, .card-wrapper:focus-within .card-edit-btn { opacity: 1; background: var(--fill-subtle); }
-.card-edit-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-#ld-slider .card-edit-btn, #print-area .card-edit-btn { display: none; }
 :is(.card, .cl-row)[data-action="edit-card"] :is([data-field], .def-more-chip) { cursor: inherit; }
 
 /* ── CHECKBOX (ui.ts checkBox / checkButton) ─────────────
@@ -887,10 +891,21 @@ input:focus-visible + .ui-check-box { outline: 2px solid var(--focus); outline-o
 .bar .ch-title { font-size: var(--text-lead); line-height: 1.2; color: var(--on-bar); }
 .bar .ch-count { font-size: var(--text-micro); margin-top: 0; color: var(--on-bar); opacity: .72; }
 :root[data-vp="narrow"] .bar .ch-title { font-size: var(--text-body-lg); }
-.bar-sep { width: 1px; height: 24px; background: var(--bar-border); flex: none; }
 /* A collection's two sets of actions in one cell (bars.ts actionFaces): the
    cell is as wide as the wider, so Edit / Done before it never moves; the
    set not in use is hidden and inert. */
+/* Exit search in the collection's actions' place (bars.ts searchSwap): one
+   cell, the wider's width; a crossfade, the one away unseen and untouchable */
+.search-swap { display: inline-grid; }
+.search-swap > span { grid-area: 1 / 1; display: flex; gap: 10px; align-items: center; justify-content: flex-end; transition: opacity .18s ease, visibility 0s linear 0s; }
+.search-swap > .ss-exit, [data-searching] .search-swap > .ss-normal { opacity: 0; visibility: hidden; transition: opacity .18s ease, visibility 0s linear .18s; }
+[data-searching] .search-swap > .ss-exit { opacity: 1; visibility: visible; transition: opacity .18s ease, visibility 0s linear 0s; }
+#btn-exit-search { min-height: 44px; }
+/* A tablet's bar (beside the sidebar, 768–1099) is narrow: Add and Exit
+   search are their icons (named for screen readers), so the name keeps its room */
+:root[data-tuck] :is(#btn-add-cards, #btn-exit-search) .bar-label, :root[data-tuck] #bar-main-actions .ch-edit .btn-swap { display: none; }
+:root[data-tuck] :is(#btn-add-cards, #btn-exit-search, #bar-main-actions .ch-edit) { width: var(--control-h); padding: 0; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .search-swap > span { transition: none !important; } }
 .act-swap { display: grid; }
 .act-face { grid-area: 1 / 1; display: flex; gap: 10px; align-items: center; justify-content: flex-end; }
 .act-face[inert] { visibility: hidden; }
@@ -943,15 +958,17 @@ input:focus-visible + .ui-check-box { outline: 2px solid var(--focus); outline-o
    buttons side by side, as tall as a thumb, over the home indicator. */
 /* (Each is a flex row already; this sets how its buttons share it.) */
 :root[data-vp="narrow"] .thumb-bar { align-items: stretch; gap: 8px; padding-bottom: env(safe-area-inset-bottom); }
+:root[data-vp="narrow"] .thumb-bar > .search-swap { flex: 1 1 auto; min-width: 0; display: grid; }
+:root[data-vp="narrow"] .thumb-bar > .search-swap > span { gap: 8px; align-items: stretch; justify-content: stretch; }
 /* (two selectors, not :is(), which would give the plain one the deeper one's
    weight and override the way back's square below) */
-:root[data-vp="narrow"] .thumb-bar > .btn { flex: 1 1 0; min-width: 0; height: 52px; min-height: 52px; padding: 0 6px; justify-content: center; border-radius: 12px; }
+:root[data-vp="narrow"] :is(.thumb-bar, .thumb-bar > .search-swap > span) > .btn { flex: 1 1 0; min-width: 0; height: 52px; min-height: 52px; padding: 0 6px; justify-content: center; border-radius: 12px; }
 /* With the keyboard up, the home indicator is hidden under it. */
 :root[data-kb="open"] .thumb-bar { padding-bottom: 0; }
 /* The way back, first in a phone's bottom bar: a square, icon only, so the
    actions keep their equal halves. */
-:root[data-vp="narrow"] .thumb-bar > .ch-back { flex: 0 0 52px; padding: 0; }
-:root[data-vp="narrow"] .thumb-bar > .ch-back :is(.btn-label, .btn-swap) { display: none; }
+:root[data-vp="narrow"] :is(.thumb-bar, .thumb-bar > .search-swap > span) > .ch-back { flex: 0 0 52px; padding: 0; }
+:root[data-vp="narrow"] :is(.thumb-bar, .thumb-bar > .search-swap > span) > .ch-back :is(.btn-label, .btn-swap) { display: none; }
 :root[data-vp="narrow"] .bar-actions { margin: 0; flex: 1; }
 /* The main bar's tabs: icon over label. */
 :root[data-vp="narrow"] .bar-actions .btn { flex-direction: column; gap: 2px; font-size: var(--text-micro); }
@@ -1066,7 +1083,6 @@ input:focus-visible + .ui-check-box { outline: 2px solid var(--focus); outline-o
 #archived-collections-grid .collection-card-title { color: var(--secondary); }
 @media (hover: hover) { #archived-collections-grid .collection-card:hover { background: var(--card-bg); box-shadow: var(--el-rest); } }
 .coll-archived { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 6px; margin-top: 14px; font-size: var(--text-caption); color: var(--label); }
-.coll-archived-act { flex-basis: 100%; text-align: center; font-weight: 600; color: var(--focus); }
 
 /* MODAL STYLES */
 .modal-medium { max-width: 550px; width: 90vw; max-height: 85vh; display: flex; flex-direction: column; padding: 0 !important; overflow: hidden; }
@@ -1156,32 +1172,18 @@ select.field { display: block; width: auto; flex: none; font-weight: 600; }
     list-style: none;
     padding: 0;
 }
-/* ── SEARCH IN THE PAGE (search-page.ts) ────────
-   While adding cards, the main bar holds the search, and the cards area
-   shows what it found: words in the collection as usual, the others dashed
-   with Add on their edge, like the editor's buttons. */
-/* The search is a .field (FIELDS); in the bar, on the card colour, and
-   ringed while searching, since it is what the bar is doing. */
-.bar { --field-bg: var(--card-bg); }
-/* The field keeps room to type in whatever else is in the bar: a minimum it
-   never goes below (the bar's other controls don't shrink into it either). */
-#search-page-done { position: relative; overflow: visible; }
-/* On the button's top corner, over its edge and clear of its label: centred
-   on the right edge, +12 covered the "e" of Done. */
-#search-page-done .search-added { position: absolute; top: -7px; right: -7px; margin: 0; box-shadow: 0 0 0 2px var(--bar-bg, var(--bg)); }
 
+/* The bar's search field, on the card colour (FIELDS) */
+.bar { --field-bg: var(--card-bg); }
 .sr-note-block { grid-column: 1 / -1; }
-.sr-ghost .card, .sr-ghost .paper[role="button"]:hover { background: transparent; border: 1.5px dashed var(--border); box-shadow: none; }
-/* ADDING (search-page.ts): the collection in its edit mode, with the search
-   sliding in above its first row, the words found first, then its own cards
-   (a step back, each with Remove, as in edit mode). Out the same way. */
+/* New collection's field (new-collection.ts), sliding in above the rows. */
 .add-search { display: grid; grid-template-rows: 0fr; opacity: 0; margin-bottom: 0; transition: grid-template-rows .26s var(--vt-ease, ease), opacity .2s ease, margin-bottom .26s var(--vt-ease, ease); }
 .add-search-inner { overflow: hidden; display: flex; gap: 10px; align-items: center; padding: 2px; }
-#collection-view.is-adding .add-search, #start-view.is-creating .add-search { grid-template-rows: 1fr; opacity: 1; margin-bottom: 18px; }
+#start-view.is-creating .add-search { grid-template-rows: 1fr; opacity: 1; margin-bottom: 18px; }
 /* New collection: the grid gives way to two rows that scroll sideways. */
 #start-view.is-creating #collections-grid, #start-view.is-creating #home-progress { display: none; }
 /* the page's width, as the heading and the grid it stands in for */
-#new-search, #add-search, .nc-rows { max-width: var(--page-max); margin-inline: auto; }
+#new-search, .nc-rows { max-width: var(--page-max); margin-inline: auto; }
 .nc-rows { display: grid; gap: 6px; }
 .nc-rows[hidden] { display: none; }
 @starting-style { .nc-rows { opacity: 0; transform: translateY(8px); } }
@@ -1262,39 +1264,9 @@ select.field { display: block; width: auto; flex: none; font-weight: 600; }
 .nc-tile.nc-hsk b { font-size: var(--text-title); }
 .nc-note { margin: 0; min-height: 1.2em; color: var(--danger-ink); font-size: var(--text-label); }
 .add-search-field { flex: 1 1 auto; height: 48px; border-color: var(--focus); font-size: var(--text-body-lg); }
-.add-search .search-hsk { height: 48px; }
-.sr-divider { grid-column: 1 / -1; margin: 8px 0 -4px; font-size: var(--text-label); font-weight: 600; color: var(--label); }
-.sr-own:not(.sr-ghost) .card, .cl-row.sr-own:not(.sr-ghost) { opacity: .72; }
 @media (prefers-reduced-motion: reduce) { .add-search { transition: none; } }
-.cl-row.sr-ghost { background: transparent; }
-.sr-card .card, .cl-row.sr-card { position: relative; cursor: default; }
-.sr-pill {
-  position: absolute; left: 50%; bottom: 0; z-index: 20; transform: translate(-50%, 50%);
-  padding: 4px; border-radius: 999px; background: var(--card-bg); border: 1px solid var(--line); box-shadow: 0 6px 18px var(--shadow);
-}
-.sr-pill .btn { height: 34px; padding: 0 18px; border-radius: 999px; }
-/* A result row: Add / Undo in a column of its own at the row's end, across
-   both lines on a phone (render.ts resultCellHtml). */
-.sr-list { --sr-act: 4.5rem; }
-.sr-list .cl-row { grid-template-columns: var(--hanzi-col) calc(9rem * var(--list-scale, 1)) minmax(0, 2fr) minmax(0, 1fr) 4.5rem 3.5rem var(--sr-act); }
-.sr-act { display: flex; justify-content: flex-end; }
-.sr-act .btn { width: 100%; padding: 0 8px; justify-content: center; font-size: var(--text-label); }
-@container (max-width: 700px) {
-  /* Narrow: the strength meter gives its room to the pinyin (a search is
-     for adding; the collection's own list shows how each word is known). */
-  .sr-list .cl-row {
-    column-gap: 10px;
-    grid-template-columns: var(--hanzi-col) minmax(0, 1fr) auto var(--sr-act);
-    grid-template-areas: "hanzi pinyin hsk act" "hanzi english english act" "hanzi note note act";
-  }
-  .sr-list .cl-mem { display: none; }
-  .sr-act { grid-area: act; align-self: center; }
 }
 /* Add and Undo: the result settles into its new look. */
-.sr-just-added .card, .cl-row.sr-just-added { animation: sr-settle .32s var(--vt-ease, ease-out); }
-.sr-just-removed .card, .cl-row.sr-just-removed { animation: sr-settle .26s ease-out; }
-@keyframes sr-settle { from { transform: scale(.97); opacity: .6; } }
-@media (prefers-reduced-motion: reduce) { .sr-just-added .card, .cl-row.sr-just-added, .sr-just-removed .card, .cl-row.sr-just-removed { animation: none; } }
 
 /* ── Level toggles (an example collection's levels: new-collection.ts) ───
    They take or leave a level, so they look like it: a tick box at the left
@@ -1364,7 +1336,7 @@ button.td-goal { font-size: var(--text-small); }
 .td-study-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .td-study-link :is(svg, .td-ring-sm) { transition: transform .15s ease; }
 @media (hover: hover) { .td-study-link:hover :is(.td-goal-ring, .td-ring-sm) { transform: scale(1.05); } }
-.td-daybtn.td-study-link { cursor: pointer; }
+.td-daybtn.td-study-link { cursor: pointer; min-width: 0; min-height: 0; } /* sized as the other days (their hit area is theirs: .td-daybtn) */
 .td-goal-ring { width: 76px; height: 76px; display: block; }
 .td-text { flex: 1; min-width: 0; min-height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
 .td-line { margin: 0; font-size: var(--text-heading); font-weight: 700; line-height: 1.2; }
@@ -1411,13 +1383,17 @@ button.td-goal { font-size: var(--text-small); }
 .td-daybtn { position: relative; display: grid; place-items: center; width: 44px; height: 44px; margin: -2px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: default; }
 .td-daybtn:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 .td-tip {
-  position: absolute; z-index: 5; bottom: calc(100% + 6px); left: 50%; translate: -50% 4px; width: max-content; max-width: 180px;
+  position: absolute; z-index: 5; bottom: calc(100% + 6px); left: var(--tip-left, 50%); right: var(--tip-right, auto); translate: var(--tip-x, -50%) 4px; width: max-content; max-width: 180px;
   padding: 6px 10px; border-radius: var(--radius); background: var(--ink); color: var(--card-bg); font: 600 var(--text-caption) var(--font-body); line-height: 1.3; text-align: center; white-space: normal;
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .15s ease, translate .15s ease, visibility 0s linear .15s;
 }
-@media (hover: hover) { .td-daybtn:hover .td-tip { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; } }
-.td-daybtn:focus-visible .td-tip, .td-daybtn.is-open .td-tip { opacity: 1; visibility: visible; translate: -50% 0; transition-delay: 0s; }
-.td-daybtn.is-dismissed .td-tip { opacity: 0; visibility: hidden; translate: -50% 4px; transition: opacity .15s ease, translate .15s ease, visibility 0s linear .15s; }
+@media (hover: hover) { .td-daybtn:hover .td-tip { opacity: 1; visibility: visible; translate: var(--tip-x, -50%) 0; transition-delay: 0s; } }
+.td-daybtn:focus-visible .td-tip, .td-daybtn.is-open .td-tip { opacity: 1; visibility: visible; translate: var(--tip-x, -50%) 0; transition-delay: 0s; }
+/* the week's end days keep their tip inside the card (centred, it reached
+   past the card's edge, and a phone's week then scrolled sideways) */
+.td-day:nth-child(-n+2) .td-tip { --tip-left: 0; --tip-x: 0; }
+.td-day:nth-last-child(-n+2) .td-tip { --tip-left: auto; --tip-right: 0; --tip-x: 0; }
+.td-daybtn.is-dismissed .td-tip { opacity: 0; visibility: hidden; translate: var(--tip-x, -50%) 4px; transition: opacity .15s ease, translate .15s ease, visibility 0s linear .15s; }
 /* tablet: the streak and Progress share a row, the week under them */
 @container today (width < 820px) {
   .today { gap: 22px; padding: 26px 28px; }
@@ -1444,8 +1420,8 @@ button.td-goal { font-size: var(--text-small); }
   .td-count > span { font-size: var(--text-lead); }
   .td-wg-title { font-size: var(--text-lead); }
   .td-wg-sub { font-size: var(--text-label); }
-  .td-daybtn { width: 40px; height: 40px; margin: 0; }
-  .td-daybtn::before { content: ""; position: absolute; inset: -2px; } /* still 44px to tap, the ring smaller */
+  .td-daybtn { width: 36px; height: 36px; margin: 0; } /* as wide as its ring: seven and their gaps fit 390px whatever the day */
+  .td-daybtn::before { content: ""; position: absolute; inset: -4px; } /* still 44px to tap, the ring smaller */
   .td-week { gap: 4px; }
   .td-day { gap: 6px; }
   .td-ring-sm { width: 36px; height: 36px; }
@@ -1716,9 +1692,6 @@ button.def-more-chip:hover, button.def-more-chip[aria-expanded="true"] { backgro
 
 .card-rule { height: 1px; background: var(--border); opacity: 0.45; margin: 20px 0px; }
 
-.card-sigs { display: flex; gap: 12px; margin-top: auto; padding-top: 14px; }
-.card-sig { flex: 1; }
-.card-sig-label { font-size: var(--text-micro); color: var(--label); text-transform: uppercase; letter-spacing: .07em; font-weight: 700; }
 
 /* ── CARD ACTION BUTTONS ───────────────────────── */
 
@@ -1742,15 +1715,14 @@ button.def-more-chip:hover, button.def-more-chip[aria-expanded="true"] { backgro
 .btn-study { --btn-fill: var(--study-fill); color: var(--on-study); --btn-drop: 0 2px 4px var(--shadow); }
 .btn-create { --btn-fill: var(--create-fill); color: var(--on-create); --btn-drop: 0 2px 4px var(--shadow); }
 /* Taking a word out (search's Remove): the alert red. */
-.btn-remove { --btn-fill: var(--danger-ink); color: var(--on-danger); --btn-drop: 0 2px 4px var(--shadow); }
 .btn-secondary { --btn-fill: var(--accent); color: var(--primary); --btn-drop: 0 1px 3px var(--shadow); }
 .btn-cta { --btn-fill: var(--cta-bg); color: var(--on-cta); }
-:is(.btn-primary, .btn-study, .btn-create, .btn-remove, .btn-secondary, .btn-cta) {
+:is(.btn-primary, .btn-study, .btn-create, .btn-secondary, .btn-cta) {
   background: var(--btn-fill);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--btn-fill) 84%, var(--ink)), var(--btn-drop, 0 0 0 transparent);
   transition: all 0.2s;
 }
-:is(.btn-primary, .btn-study, .btn-create, .btn-remove, .btn-secondary):hover { filter: brightness(1.05); transform: translateY(-1px); --btn-drop: 0 3px 6px var(--shadow); }
+:is(.btn-primary, .btn-study, .btn-create, .btn-secondary):hover { filter: brightness(1.05); transform: translateY(-1px); --btn-drop: 0 3px 6px var(--shadow); }
 :is([data-theme="linen-dark"], [data-theme="slate"], [data-theme="moss"], [data-theme="night-blue"]) { --danger-ink: #f0a493; --on-danger: #2b100b; --good-ink: #8fd3a6; }
 /* Dark themes: shadows are black and stronger (cast toward light text they
    would glow). */
@@ -1840,8 +1812,7 @@ dialog.overlay::backdrop { background: transparent; }
 /* ── LABELS ──────────────────────────────────── */
 /* Plain sentence-case labels in the app. Printed cards are unchanged. */
 @media screen {
-  html:not(.pdf-rendering) .card-field-label,
-  html:not(.pdf-rendering) .card-sig-label {
+  html:not(.pdf-rendering) .card-field-label {
     text-transform: none; letter-spacing: 0; font-size: var(--text-caption); font-weight: 600; margin-bottom: 2px;
   }
   .form-row label {
@@ -2375,8 +2346,6 @@ dialog.overlay::backdrop { background: transparent; }
   .pd-check input { width: 22px; height: 22px; }
   .ce-icon { width: 44px; }
   .modal-close { min-height: 44px; min-width: 44px; }
-  .ce-pill .btn { height: 44px; min-width: 44px; }
-  .ce-actions .ce-icon + .ce-icon { margin-left: 8px; }
 }
 /* ── SEGMENTED CONTROL ───────────────────────── */
 /* ── SEGMENTED ── A segmented control never runs past its container: when
@@ -2895,52 +2864,13 @@ dialog.overlay::backdrop { background: transparent; }
 .ce-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .26s cubic-bezier(.4, 0, .2, 1), opacity .2s ease .04s; }
 .ce-reveal-inner { overflow: hidden; min-height: 0; }
 .is-editing.is-open .ce-reveal { grid-template-rows: 1fr; opacity: 1; }
-.ce-reveal-row { grid-column: 1 / -1; }
 @media (prefers-reduced-motion: reduce) { .ce-reveal { transition: none; } }
 /* A card or row with no note: no empty field when editing starts, but
    "+ Note" in the pill, which slides the field open (so does clicking a
    row's note cell, which focuses it). A note being typed keeps it open. */
-.is-editing.is-open .ce-reveal.ce-note-reveal { grid-template-rows: 0fr; opacity: 0; }
-.is-editing.is-open.is-note-on .ce-reveal.ce-note-reveal,
-.is-editing.is-open .ce-reveal.ce-note-reveal:focus-within,
-.is-editing.is-open:has(.ce-note-reveal .ce-note:not(:empty)) .ce-reveal.ce-note-reveal { grid-template-rows: 1fr; opacity: 1; }
-.is-note-on .ce-add-note, .is-editing:has(.ce-note-reveal .ce-note:not(:empty)) .ce-add-note { display: none; }
-/* The card's buttons: a pill half over the card's bottom edge, in the gap
-   between rows (32px; the pill is at most 56px tall), so it takes no room
-   and nothing moves. It rises and fades in with the editor, and back out. */
-.ce-actions.ce-pill {
-  position: absolute; left: 50%; bottom: 0; z-index: 20;
-  display: flex; align-items: center; gap: 6px; padding: 5px; white-space: nowrap;
-  border: 1px solid var(--line-faint); border-radius: 999px; background: var(--card-bg); box-shadow: var(--el-over); /* an overlay, like its editor */
-  opacity: 0; pointer-events: none; transform: translate(-50%, calc(50% + 8px));
-  transition: opacity .18s ease, transform .24s var(--vt-ease, ease-out);
-}
-.is-editing.is-open > .ce-pill { opacity: 1; pointer-events: auto; transform: translate(-50%, 50%); }
-/* A card's pill stays in reach when the card's lower edge is off screen
-   (a tall card, or the keyboard up): it is the card's last child, in flow
-   but taking no room (pushed to the card's foot by an auto top margin, its
-   own height taken back by a negative bottom margin), and sticky to the
-   bottom of the page's scroller, so it rides up the card and stops 12px
-   above the bar or keyboard. In view, it sits on the card's edge as before:
-   moved down past the card's padding (--pill-drop), less half its height.
-   (A sticky box keeps clear of its scroller's padding too: 24px.) */
-.ui-card-combined { --pill-h: 46px; --pill-drop: 30px; }
-.ui-card-combined > .ce-pill:not(.ce-pill-compact) {
-  position: sticky; left: auto; bottom: calc(var(--pill-drop) - var(--pill-h) / 2 + 12px - 24px);
-  flex: none; align-self: center; margin: auto 0 calc(-1 * var(--pill-h));
-  transform: translateY(calc(var(--pill-drop) - 50% + 8px));
-}
-.is-editing.is-open.ui-card-combined > .ce-pill:not(.ce-pill-compact) { transform: translateY(calc(var(--pill-drop) - 50%)); }
-.ce-pill .btn { height: 34px; padding: 0 16px; border-radius: 999px; }
-.ce-pill .ce-icon { width: 34px; padding: 0; }
-.ce-pill-gap { width: 6px; }
 /* Editing the whole collection in list view: every row is open, so the
    pill sits at the row's right end (over the HSK tag), not over the next row. */
-.ce-row > .ce-pill-compact { left: auto; right: 8px; bottom: auto; top: 50%; transform: translate(8px, -50%); }
-.is-editing.is-open.ce-row > .ce-pill-compact { transform: translate(0, -50%); }
-@media (prefers-reduced-motion: reduce) { .ce-actions.ce-pill { transition: none; } }
 .ce-icon { width: var(--control-h); padding: 0; justify-content: center; }
-.ce-spacer { flex: 1; }
 /* In list view the editor opens in the row's place. */
 /* The row opens into the editor in place: same table, no inner frame; a
    teal rule on the left marks the row being edited. */
@@ -2962,15 +2892,12 @@ dialog.overlay::backdrop { background: transparent; }
 }
 .cl-editor-over > .ce-row.is-open { box-shadow: inset 3px 0 0 var(--focus), 0 14px 28px var(--shadow); }
 .cl-editor-over:has(> .ce-row.is-open) { box-shadow: none; }
-.ce-row { display: grid; gap: 6px 18px; align-items: start; padding: 12px 20px 14px; --pill-h: 46px; }
+.ce-row { display: grid; gap: 6px 18px; align-items: start; padding: 12px 20px 14px; }
 /* One row's editor holds its pill inside, below its last field: the room
    opens with the editor (and shuts with it), so the pill never lies over a
    field being typed in, nor over the row after the editor. The editor lies
    over the rows below, so the room moves nothing outside it. */
 .cl-editor-over > .ce-row { transition: box-shadow .22s ease, padding-bottom .26s cubic-bezier(.4, 0, .2, 1); }
-.cl-editor-over > .ce-row.is-open { padding-bottom: calc(14px + var(--pill-h) + 10px); }
-.cl-editor-over > .ce-row > .ce-pill:not(.ce-pill-compact) { transform: translate(-50%, 8px); }
-.cl-editor-over > .ce-row.is-open > .ce-pill:not(.ce-pill-compact) { transform: translate(-50%, -10px); }
 /* The list's columns, once for the rows, the head and the editing row, so
    they line up: hanzi, pinyin, translation, note, memory, HSK. */
 .cl-row, .ce-row { grid-template-columns: var(--hanzi-col) calc(9rem * var(--list-scale, 1)) minmax(0, 2fr) minmax(0, 1fr) 4.5rem 3.5rem; }
@@ -3095,7 +3022,6 @@ dialog.overlay::backdrop { background: transparent; }
 :root[data-vp="wide"] body:has(.list-detail) .canvas { --sh-pt: 16px; --sh-pb: 16px; padding: 16px 12px 16px 24px; --sh-xl: 24px; --sh-xr: 12px; }
 .cards-grid:has(> :is(.list-detail, .el-cards)) { display: block; } /* the list spans the page at every width (not one card's track) */
 :root[data-vp="wide"] #collection-view:has(.list-detail) { padding-top: 0; }
-:root[data-vp="wide"] #collection-view:has(.list-detail) > .add-search:not(.open) { height: 0; margin: 0; overflow: hidden; }
 /* The page's title at the bar's start, its count beside it. */
 /* One rule at every width where the top bar holds the page's head (three
    panes or not): leading, the way back then the title, left-aligned (cut
@@ -3262,13 +3188,31 @@ dialog.overlay::backdrop { background: transparent; }
   display: flex; align-items: center; gap: 8px; margin: auto -30px -30px; padding: 14px 30px 18px;
   border-top: 1px solid var(--line-faint); background: color-mix(in srgb, var(--bg) 45%, var(--card-bg)); border-radius: 0 0 var(--radius) var(--radius);
 }
-.ld-foot .ld-remove { margin-left: auto; }
+.ld-foot .cf-end { margin-left: auto; }
+/* Edit ↔ Save: one button, its two labels stacked in one cell so it is as
+   wide as the longer, the one not in use unseen; Cancel comes in at the
+   other end with the editor (editor.ts cardFootHtml). */
+/* editing, Save stays in reach: the footer sticks to the page's foot while
+   the card's lower edge is off screen (a tall card, the keyboard up) */
+.ld-foot.is-editing-foot { position: sticky; bottom: 0; z-index: 2; }
+.ld-foot.is-still { visibility: hidden; }
+/* room below a card being edited, so the page can scroll its last field
+   clear of the footer held at the page's foot (editor.ts keepClearOfPill) */
+#main-canvas:has(.ld-foot.is-editing-foot) #my-cards-grid { padding-bottom: 72px; }
+#ld-slider:has(.ld-foot.is-editing-foot) { padding-bottom: max(72px, var(--fade-bottom, 0px)); scroll-snap-type: none; } /* (snapping pulled the card back under the footer) */
+.cf-main { display: inline-flex; align-items: center; gap: 6px; transition: background-color .18s ease, color .18s ease, box-shadow .18s ease; }
+.cf-labels { display: inline-grid; }
+.cf-labels > span { grid-area: 1 / 1; text-align: center; }
+.cf-labels > span + span { visibility: hidden; }
+.cf-cancel { transition: opacity .18s ease, translate .18s ease; }
+@starting-style { .cf-cancel { opacity: 0; translate: 6px 0; } .is-editing-foot .cf-main { opacity: .6; } }
+.is-editing-foot .cf-main { transition: background-color .18s ease, color .18s ease, opacity .18s ease; }
+@media (prefers-reduced-motion: reduce) { .cf-main, .cf-cancel { transition: none; } }
 .ld-foot-in { flex-wrap: wrap; }
 .ld-foot-in > span { font: 600 var(--text-caption) var(--font-body); color: var(--label); margin-right: 4px; }
 :root[data-vp="wide"] body:has(#allcards-view:not([style*="none"])) .canvas { --sh-pt: 16px; --sh-pb: 16px; padding: 16px 12px 16px 24px; --sh-xl: 24px; --sh-xr: 12px; background: var(--list-ground); --sh-bg: var(--list-ground); --sh-tex: none; }
 :root[data-vp="wide"] #all-cards-grid:has(> .list-detail) { display: block; }
 .ld-foot-edit { display: inline-flex; align-items: center; gap: 6px; }
-.ld-slider .card.ui-card-combined > .ld-foot ~ * { display: none; }
 :root[data-vp="wide"]:not([data-panes]) .ld-pane { width: 400px; bottom: calc(54px + env(safe-area-inset-bottom) + 12px); }
 
 /* Card rows. --list-scale comes from the "Row size" slider; --ui-* from Appearance.
@@ -3635,9 +3579,6 @@ html.pdf-rendering * { box-sizing: border-box !important; -webkit-print-color-ad
 :is(html.pdf-rendering, html.printing, html.print-measuring, .print-preview) .a8-layout.print-back .card-rule {
   background: var(--print-rule) !important; margin: 3px 0 !important;
 }
-:is(html.pdf-rendering, html.printing, html.print-measuring, .print-preview) .a8-layout.print-back .card-sig-value {
-  font-size: calc(0.6rem * var(--p-notes, 1) * var(--fit, 1)) !important;
-}
 :is(html.pdf-rendering, html.printing, html.print-measuring, .print-preview) .a8-layout.print-back .card-field {
   margin-bottom: 4px !important;
 }
@@ -3872,7 +3813,6 @@ back already landscape */
 /* A card with an edit bar is drawn above its neighbours while it moves
    (transitions.ts markLift), and at rest (its bar hangs past its edge). */
 ::view-transition-group(*.lift) { z-index: 3; }
-#my-cards-grid :is(.card-wrapper, .cl-row, .cl-editor):has(.ce-pill) { position: relative; z-index: 2; }
 /* The new form is revealed as its card grows (clipped to the moving frame),
    rather than spilling over the cards below for the length of the move. */
 :root[data-nav="edit"]::view-transition-image-pair(*) { overflow: hidden; border-radius: var(--radius); }
@@ -3880,7 +3820,7 @@ back already landscape */
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 </style>
-<script type="module" crossorigin src="./index-d4002eq7.js"></script></head>
+<script type="module" crossorigin src="./index-5zd1vfrd.js"></script></head>
 <body>
 <!-- Splash: the icon and name while the app opens; app.ts hideSplash fades it out after the first screen is drawn. -->
 <div class="splash" id="splash" aria-hidden="true">
@@ -3911,6 +3851,8 @@ back already landscape */
       </span>
     </label>
     <div class="bar-actions thumb-bar" id="bar-main-actions"></div>
+    <!-- what the search is doing, for screen readers (search-page.ts announce) -->
+    <p class="sr-only" id="search-status" role="status" aria-live="polite"></p>
   </header>
 
   <!-- MAIN CANVAS -->
@@ -3953,14 +3895,6 @@ back already landscape */
 
     <!-- COLLECTION VIEW: Items in specific collection -->
     <section id="collection-view" class="view-section" style="display:none;">
-      <!-- Adding (search-page.ts): the search slides in above the first row;
-           outside the grid, so a redraw keeps its text and caret -->
-      <div class="add-search" id="add-search" inert>
-        <div class="add-search-inner">
-          <label class="field add-search-field"><span class="sr-only">Search words to add</span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search-page-input" class="field-bare search-input" type="search" placeholder="Search words to add: English, pinyin or characters" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="field-clear" aria-label="Clear"><span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></span></button></label>
-          <select id="search-page-hsk" class="field search-hsk" aria-label="HSK level"><option value="all">Any HSK</option><option value="1">HSK 1</option><option value="2">HSK 2</option><option value="3">HSK 3</option><option value="4">HSK 4</option><option value="5">HSK 5</option><option value="6">HSK 6</option></select>
-        </div>
-      </div>
       <!-- drawn by render.ts drawMyCards -->
       <!-- An archived collection, read: when it was archived, and Restore (render.ts drawArchivedBanner) -->
       <div class="archived-banner" id="archived-banner" role="status" hidden></div>
